@@ -8,7 +8,8 @@ from lorelieql.fields.interface import Interface
 from lorelieql.fields.objecttypes import ObjectType
 from lorelieql.fields.scalars import Integer, String
 from lorelieql.schema import TypesContainer
-from lorelieql.grapqltypes import (GrapheneInterfaceType)
+from lorelieql.grapqltypes import LorelieGraphqlObjectType, LorelieInterfaceType
+from lorelieql.exceptions import GrapheneObjectTypeError
 
 
 class TestTypesContainer(unittest.TestCase):
@@ -17,13 +18,26 @@ class TestTypesContainer(unittest.TestCase):
             pass
 
         container = TypesContainer(query=SimpleQuery)
-        # container.get('')
+        item = container.get('SimpleQuery')
+        self.assertIsNotNone(item)
+        self.assertIsInstance(item, LorelieGraphqlObjectType)
 
-    def test_with_type(self):
+    @unittest.skip("Should we accept functions that return types? Is it useful?")
+    def test_with_function(self):
         class SimpleQuery(ObjectType):
             pass
 
-        with self.assertRaises(Exception):
+        container = TypesContainer()
+        container.add_to_self(lambda: SimpleQuery)
+        item = container.get('SimpleQuery')
+        self.assertIsNotNone(item)
+        self.assertIsInstance(item, LorelieGraphqlObjectType)
+
+    def test_with_type_instance(self):
+        class SimpleQuery(ObjectType):
+            pass
+
+        with self.assertRaises(GrapheneObjectTypeError):
             TypesContainer(query=SimpleQuery())
 
     def test_add_to_self_valid(self):
@@ -32,9 +46,9 @@ class TestTypesContainer(unittest.TestCase):
 
         instance = TypesContainer()
         result = instance.add_to_self(SimpleQuery)
-        self.assertEqual(result, SimpleQuery)
+
+        self.assertIsInstance(result, LorelieGraphqlObjectType)
         self.assertIn('SimpleQuery', instance)
-        print(instance)
 
     def test_add_to_self_exceptions(self):
         instance = TypesContainer()
@@ -230,7 +244,7 @@ class TestTypesContainer(unittest.TestCase):
 
         result = instance.translate_interface(MyInterface)
         self.assertIsNotNone(result)
-        self.assertIsInstance(result, GrapheneInterfaceType)
+        self.assertIsInstance(result, LorelieInterfaceType)
 
     def test_camelcase(self):
         instance = TypesContainer()

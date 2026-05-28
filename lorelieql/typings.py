@@ -18,10 +18,11 @@ if TYPE_CHECKING:
     from lorelieql.fields.scalars import Scalar
     from lorelieql.fields.structures import Structure
     from lorelieql.schema import Schema
+    from lorelieql.grapqltypes import LorelieGraphqlObjectType, LorelieGraphqlScalarType, LorelieInterfaceType
 
 type TypeAllTypes = str | int | float | bool | Sequence | MutableMapping | None
 
-type TypeScalar[T= TypeAllTypes] = Scalar[T]
+type TypeScalar[T = TypeAllTypes] = Scalar[T]
 
 type TypeStructure = Structure
 
@@ -49,8 +50,9 @@ type TypeArgument = Argument
 
 type TypeDynamic = Dynamic
 
-type TypeGrapheneTypes = Type[TypeObjectType |
-                              TypeInterface | TypeScalar | TypeArgument]
+type TypeLorelieTypes = Type[
+    TypeObjectType | TypeInterface | TypeScalar | TypeArgument
+]
 
 type TypeMapping[T] = MutableMapping[str, T]
 
@@ -59,12 +61,14 @@ type TypeGraphqlExecuteOptions = str | bool | Source | GraphQLFieldResolver | Gr
 
 type TypeGraphqlExecuteKwargs[T = TypeGraphqlExecuteOptions] = MutableMapping[str, T]
 
-type TypeGraphqlExecuteArgs[T= TypeGraphqlExecuteOptions] = Sequence[T]
+type TypeGraphqlExecuteArgs[T = TypeGraphqlExecuteOptions] = Sequence[T]
 
 type TypeImports = TypeScalar | TypeArgument | TypeInterface | TypeObjectType | TypeFieldType | TypeSchema | Callable[
     ..., Any] | Any
 
-type TypeGraphQlTypes = GraphQLInterfaceType | GraphQLObjectType | GraphQLObjectType | GraphQLScalarType
+type TypeGraphQlTypes = GraphQLObjectType | GraphQLScalarType | GraphQLInterfaceType
+
+type LorelieGraphqlType = LorelieGraphqlObjectType | LorelieGraphqlScalarType | LorelieInterfaceType
 
 
 @runtime_checkable

@@ -17,12 +17,11 @@ from lorelieql.fields.objecttypes import ObjectType
 from lorelieql.fields.resolvers import default_resolver
 # from lorelieql.fields.datatypes import ID, Float, Integer, Scalar, String
 from lorelieql.fields.scalars import Scalar
-from lorelieql.grapqltypes import (GrapheneGraphqlObjectType,
-                                   GrapheneGraphqlScalarType,
-                                   GrapheneInterfaceType)
-from lorelieql.typings import (TypeAllTypes, TypeGrapheneTypes,
-                               TypeGraphqlExecuteOptions, TypeGraphQlTypes,
-                               TypeInterface, TypeObjectType, TypeResolver,
+from lorelieql.grapqltypes import (LorelieGraphqlObjectType,
+                                   LorelieGraphqlScalarType,
+                                   LorelieInterfaceType)
+from lorelieql.typings import (TypeAllTypes, TypeLorelieTypes,
+                               TypeGraphqlExecuteOptions, TypeInterface, TypeObjectType, TypeResolver,
                                TypeScalar)
 from lorelieql.utils.base import get_unbound_function
 from lorelieql.utils.printing import PrintingMixin
@@ -32,15 +31,16 @@ def resolve_for_subscription(root, info: GraphQLResolveInfo, **arguments):
     return root
 
 
-class TypesContainer(dict):
-    """A container that references the translated LorelieQl types as GrapheneGraphqlObjectType.
-    This class is responsible for managing the types and ensuring that they are properly translated 
-    to their GraphQL counterparts when the schema is generated. It also provides methods for adding 
-    types to the container and retrieving them as needed.
+class TypesContainer(dict[str, TypeLorelieTypes]):
+    """A container that references the translated LorelieQl types to LorelieGraphqlObjectType which
+    is an extension of the GraphQLObjectType. This class is responsible for managing the types and ensuring 
+    that they are properly translated to their GraphQL counterparts when the schema is generated. It also 
+    provides methods for adding types to the container and retrieving them as needed.
     """
 
     def __init__(
-        self, query: Optional[Type[TypeObjectType]] = None,
+        self,
+        query: Optional[Type[TypeObjectType]] = None,
         mutation: Optional[Type[TypeObjectType]] = None,
         subscription: Optional[Type[TypeObjectType]] = None,
         types: Optional[Sequence[Type[TypeObjectType]]] = None,
@@ -67,6 +67,7 @@ class TypesContainer(dict):
         self._check_types(types)
         self.types = types or []
 
+    # TODO: Rename to transform_name
     def _get_name(self, name: str) -> str:
         if self.auto_camelcase:
             components = name.split("_")
@@ -245,59 +246,72 @@ class TypesContainer(dict):
 
         return_type = self[name]
         return default_type_resolver(root, info, return_type)
+    
+    # TODO Merge _get_name and this method
+    def get_name(self, name: str) -> str:
+        return self._get_name(name)
 
-    def get(self, key: str, default: Any = None) -> Optional[TypeGraphQlTypes]:
-        return super().get(key, default)
+    # def get(self, key: str, default: Any = None) -> Optional[TypeGraphQlTypes]:
+    #     return super().get(key, default)
 
-    def items(self) -> Sequence[tuple[str, TypeGraphQlTypes]]:
-        return tuple(super().items())
+    # def items(self) -> Sequence[tuple[str, TypeGraphQlTypes]]:
+    #     return tuple(super().items())
 
-    def update(self, **kwargs: TypeGraphQlTypes) -> None:
-        return super().update(**kwargs)
+    # def update(self, **kwargs: TypeGraphQlTypes) -> None:
+    #     return super().update(**kwargs)
 
-    def pop(self, key: str, default: Optional[TypeGraphQlTypes] = None) -> Optional[TypeGraphQlTypes]:
-        return super().pop(key, default)
+    # def pop(self, key: str, default: Optional[TypeGraphQlTypes] = None) -> Optional[TypeGraphQlTypes]:
+    #     return super().pop(key, default)
 
-    def values(self) -> Sequence[TypeGraphQlTypes]:
-        return tuple(super().values())
+    # def values(self) -> Sequence[TypeGraphQlTypes]:
+    #     return tuple(super().values())
 
-    def fromkeys(cls, iterable: Sequence[str], value: TypeGraphQlTypes) -> dict[str, TypeGraphQlTypes]:
-        return super().fromkeys(iterable, value)
+    # def fromkeys(cls, iterable: Sequence[str], value: TypeGraphQlTypes) -> dict[str, TypeGraphQlTypes]:
+    #     return super().fromkeys(iterable, value)
 
-    def add_to_self(self, graphene_type: TypeGrapheneTypes | Callable[..., TypeGrapheneTypes] | None):
+    def add_to_self(self, lorelie_type: TypeLorelieTypes | Callable[..., TypeLorelieTypes] | None):
         """Checks the Graphene internal type against the existing fields in the container
         and then translates it to the corresponding GraphQL type if it is not already present.
+
+        Raises:
+            AttributeError: If the provided type does not have a _meta attribute or if the _meta attribute does not have a name.
         """
-        if graphene_type is None:
-            return graphene_type
+        if lorelie_type is None:
+            return lorelie_type
 
-        if inspect.isfunction(graphene_type):
-            return graphene_type()
+        # If the lorelie_type is a callable (e.g. a lambda), call it to get the actual type.
+        # This would allow for lazy evaluation of types, which can be useful for handling 
+        # circular dependencies between types.
+        if inspect.isfunction(lorelie_type):
+            return lorelie_type()
+        
+        if not hasattr(lorelie_type, '_meta'):
+            raise AttributeError(f"Expected {lorelie_type} to have a _meta attribute.")
 
-        name = getattr(graphene_type._meta, 'name', None)
+        name = getattr(lorelie_type._meta, 'name', None)
         if name is None:
-            raise ValueError(f"Expected {graphene_type} to have a name.")
+            raise AttributeError(f"Expected _meta of {lorelie_type} to have a name.")
 
         graphql_type = self.get(name)
         if graphql_type is not None:
             return graphql_type
 
-        if issubclass(graphene_type, Scalar):
-            graphql_type = self.translate_scalar(graphene_type)
-        elif issubclass(graphene_type, ObjectType):
-            graphql_type = self.translate_objecttype(graphene_type)
-        elif issubclass(graphene_type, Interface):
-            graphql_type = self.translate_interface(graphene_type)
-        # elif issubclass(graphene_type, Union):
+        if issubclass(lorelie_type, Scalar):
+            graphql_type = self.translate_scalar(lorelie_type)
+        elif issubclass(lorelie_type, ObjectType):
+            graphql_type = self.translate_objecttype(lorelie_type)
+        elif issubclass(lorelie_type, Interface):
+            graphql_type = self.translate_interface(lorelie_type)
+        # elif issubclass(lorelie_type, Union):
         #     pass
-        # elif issubclass(graphene_type, Enum):
+        # elif issubclass(lorelie_type, Enum):
         #     pass
-        # elif issubclass(graphene_type, InputObjectType):
+        # elif issubclass(lorelie_type, InputObjectType):
         #     pass
 
         if graphql_type is None:
             raise ValueError(
-                f"Expected {graphene_type} to be a "
+                f"Expected {lorelie_type} to be a "
                 "valid Graphene type."
             )
 
@@ -320,7 +334,7 @@ class TypesContainer(dict):
         parse_value = getattr(value, 'parse_value', None)
         parse_literal = getattr(value, 'parse_literal', None)
 
-        return GrapheneGraphqlScalarType(
+        return LorelieGraphqlScalarType(
             value._meta.name,
             value,
             serialize=serialize,
@@ -330,59 +344,59 @@ class TypesContainer(dict):
             extensions=None
         )
 
-    def translate_objecttype(self, graphene_type: Type[TypeObjectType]):
+    def translate_objecttype(self, lorelie_type: Type[TypeObjectType]):
         """Convert a LorelieQl ObjectType to a GraphQL ObjectType. 
         This involves translating the fields of the ObjectType and any interfaces it implements.
         The resulting GraphQL ObjectType is then returned, ready to be included in the GraphQL schema."""
         def interfaces():
             interfaces = []
-            for interface in graphene_type._meta.interfaces:
+            for interface in lorelie_type._meta.interfaces:
                 interfaces.append(self.add_to_self(interface))
             return interfaces
 
-        fields = functools.partial(self._create_fields, graphene_type)
-        return GrapheneGraphqlObjectType(
-            graphene_type._meta.name,
-            graphene_type,
+        fields = functools.partial(self._create_fields, lorelie_type)
+        return LorelieGraphqlObjectType(
+            lorelie_type._meta.name,
+            lorelie_type,
             fields=fields,
             interfaces=interfaces,
             is_type_of=None,
             extensions=None,
-            description=graphene_type._meta.description
+            description=lorelie_type._meta.description
         )
 
-    def translate_union(self, graphene_type: TypeObjectType):
+    def translate_union(self, lorelie_type: TypeObjectType):
         pass
 
-    def translate_interface(self, graphene_type: TypeInterface):
+    def translate_interface(self, lorelie_type: TypeInterface):
         resolve_type = None
 
-        if graphene_type.resolve_type is not None:
+        if lorelie_type.resolve_type is not None:
             resolve_type = functools.partial(
                 self._interface_union_resolver,
-                graphene_type.resolve_type,
-                graphene_type._meta.name
+                lorelie_type.resolve_type,
+                lorelie_type._meta.name
             )
 
         def interfaces():
             interfaces = []
-            for graphene_interface in graphene_type._meta.interfaces:
-                interface = self.add_type(graphene_interface)
+            for lorelie_interface in lorelie_type._meta.interfaces:
+                interface = self.add_type(lorelie_interface)
                 # assert interface.graphene_type == graphene_interface
                 interfaces.append(interface)
             return interfaces
 
-        fields = functools.partial(self._create_fields, graphene_type)
-        return GrapheneInterfaceType(
-            graphene_type._meta.name,
-            graphene_type,
-            description=graphene_type._meta.description,
+        fields = functools.partial(self._create_fields, lorelie_type)
+        return LorelieInterfaceType(
+            lorelie_type._meta.name,
+            lorelie_type,
+            description=lorelie_type._meta.description,
             fields=fields,
             interfaces=interfaces,
             resolve_type=resolve_type
         )
 
-    def translate_enum(self, graphene_type: TypeObjectType):
+    def translate_enum(self, lorelie_type: TypeObjectType):
         pass
 
 

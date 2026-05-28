@@ -7,27 +7,27 @@ from graphql import (GraphQLEnumType, GraphQLInputObjectType,
 from lorelieql.typings import TypeGraphQlTypes
 
 
-class GrapheneGraphQlTypeMixin:
-    def __init__(self, name: str, graphene_type: type[TypeGraphQlTypes], *args: Any, **kwargs: Any):
-        self.graphene_type = graphene_type
+class LorelieGraphQlTypeMixin:
+    def __init__(self, name: str, lorelie_type: type[TypeGraphQlTypes], *args: Any, **kwargs: Any):
+        self.lorelie_type = lorelie_type
         super().__init__(name, *args, **kwargs)
 
 
-class GrapheneGraphqlObjectType(GrapheneGraphQlTypeMixin, GraphQLObjectType):
-    """Extends GraphQLObjectType with the related graphene_type"""
+class LorelieGraphqlObjectType(LorelieGraphQlTypeMixin, GraphQLObjectType):
+    """Extends GraphQLObjectType with the related Lorelie type"""
 
 
-class GrapheneGraphqlScalarType(GrapheneGraphQlTypeMixin, GraphQLScalarType):
-    """Extends GraphQLScalarType with the related graphene_type"""
+class LorelieGraphqlScalarType(LorelieGraphQlTypeMixin, GraphQLScalarType):
+    """Extends GraphQLScalarType with the related Lorelie type"""
 
 
-class GrapheneEnumType(GrapheneGraphQlTypeMixin, GraphQLEnumType):
-    """Extends GraphQLEnumType with the related graphene_type"""
+class LorelieEnumType(LorelieGraphQlTypeMixin, GraphQLEnumType):
+    """Extends GraphQLEnumType with the related Lorelie type"""
 
 
-class GrapheneInputObjectType(GrapheneGraphQlTypeMixin, GraphQLInputObjectType):
-    """Extends GraphQLInputObjectType with the related graphene_type"""
+class LorelieInputObjectType(LorelieGraphQlTypeMixin, GraphQLInputObjectType):
+    """Extends GraphQLInputObjectType with the related Lorelie type"""
 
 
-class GrapheneInterfaceType(GrapheneGraphQlTypeMixin, GraphQLInterfaceType):
-    """Extends GraphQLInterfaceType with the related graphene_type"""
+class LorelieInterfaceType(LorelieGraphQlTypeMixin, GraphQLInterfaceType):
+    """Extends GraphQLInterfaceType with the related Lorelie type"""
