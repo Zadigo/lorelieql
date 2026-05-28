@@ -8,6 +8,10 @@ keywords = ["django", "serializer", "graphql", "api"]
 authors = [
     { name = "John Pendenque", email = "pendenquejohn@gmail.com" },
 ]
+maintainers = [
+    { name = "John Pendenque", email = "pendenquejohn@gmail.com"},
+]
+license = { file = "LICENSE" }
 dependencies = []
 
 [dependency-groups]
