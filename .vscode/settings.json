@@ -1,0 +1,13 @@
+{
+    "python.testing.pytestEnabled": true,
+    "python.testing.unittestEnabled": false,
+    "python.testing.pytestArgs": [
+        "tests",
+        "-s",
+        "-v"
+    ],
+    "editor.codeActionsOnSave": {
+        "source.unusedImports": "explicit",
+        "source.fixAll.pylance": "explicit"
+    }
+}

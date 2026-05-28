@@ -1,0 +1,61 @@
+[project]
+name = "lorelieql"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+keywords = ["django", "serializer", "api"]
+authors = [
+    { name = "John Pendenque", email = "pendenquejohn@gmail.com" },
+]
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "autopep8>=2.3.2",
+    "django-environ>=0.13.0",
+    "djangorestframework>=3.17.1",
+    "pytest>=9.0.3",
+    "coverage>=7.14.0",
+    "django-browser-reload>=1.21.0",
+    "django-debug-toolbar>=6.3.0",
+    "django-watchfiles>=1.4.0",
+    "factory-boy>=3.3.3",
+    "pytest-aio>=2.1.7",
+    "pytest-cov>=7.1.0",
+    "pytest-django>=4.12.0",
+    "pytest-env>=1.6.0",
+    "pytest-playwright>=0.8.0",
+    "pytest-timeout>=2.4.0",
+    "graphene>=3.4.3",
+]
+
+[project.urls]
+Homepage = "https://github.com/Zadigo/lorelieql"
+Documentation = "https://github.com/Zadigo/lorelieql/wiki"
+Repository = "https://github.com/Zadigo/lorelieql.git"
+Changelog = "https://github.com/Zadigo/lorelieql/blob/main/CHANGELOG.md"
+
+[tool.pytest.ini_options]
+addopts = [
+    "--cov=cov_lorelieql",
+    "--cov-report=html:cov_html",
+    "--cov-report=term-missing"
+]
+
+[tool.pyright]
+typeCheckingMode = "off"
+reportMissingImports = true
+reportUntypedBaseClass = true
+
+[tool.pytest_env]
+env_files = [".env", ".env.test"]
+
+[tool.setuptools]
+packages = ["lorelieql"]
+
+[[tool.uv.index]]
+name = "testpypi"
+url = "https://test.pypi.org/simple/"
+publish-url = "https://test.pypi.org/legacy/"
+explicit = true
