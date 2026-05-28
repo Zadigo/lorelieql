@@ -10,9 +10,9 @@ from lorelieql.typings import (TypeArgument, TypeDynamic, TypeMapping,
                                TypeStructure)
 
 
-class Field[F= type[TypeScalar | TypeObjectType]](ExplicitField):
-    """The `Field` class is used explicitly to define a field on an ObjectType 
-    in the Graphene library. It allows for more control over the field's behavior 
+class Field[F = type[TypeScalar | TypeObjectType]](ExplicitField):
+    """The `Field` class is used to define a field explicitly on an ObjectType 
+    in the Lorelieql library. It allows for more control over the field's behavior 
     and configuration compared to implicit fields. The `Field` class can be used to 
     specify the type of the field, any arguments it may take, a resolver function, 
     and other options such as deprecation reason, description, and default value.
@@ -23,21 +23,22 @@ class Field[F= type[TypeScalar | TypeObjectType]](ExplicitField):
 
         class Cars(ObjectType):
             name = Field(String, description='The name of the car')
-
-    Args:
-        field_type (TypeScalar): The type of the field in the GraphQL schema. This can be a scalar type, an object type, an enum, an interface, or a union.
-        args (MutableMapping[str, Any], optional): Arguments that can be input to the field. Prefer to use `**extra_args`, unless you use an argument name that clashes with one of the Field arguments presented here (see :ref:`example<ResolverParamGraphQLArguments>`).
-        resolver (Callable, optional): A function to get the value for a Field from the parent value object. If not set, the default resolver method for the schema is used.
-        source (str, optional): Attribute name to resolve for this field from the parent value object. Alternative to resolver (cannot set both source and resolver).
-        deprecation_reason (str, optional): Setting this value indicates that the field is depreciated and may provide instruction or reason on how for clients to proceed.
-        required (bool, optional): Indicates this field as not null in the graphql schema. Same behavior as graphene.NonNull. Default False.
-        name (str, optional): The name of the GraphQL field (must be unique in a type). Defaults to attribute name.
-        description (str, optional): The description of the GraphQL field in the schema.
-        default_value (TypeScalar, optional): Default value to resolve if none set from schema. Cannot be a callable, use a lambda or partial if you need lazy evaluation.
-        **extra_args (TypeScalar, optional): Any additional arguments to mount on the field. This can be used to specify additional configuration options for the field, such as custom directives or extensions. These extra arguments will be passed through to the underlying GraphQL library when the schema is generated, allowing for advanced users to take advantage of features that may not be directly supported by the Field class itself.
     """
 
     def __init__(self, field_type: F, *, args: Optional[TypeMapping[TypeArgument | TypeDynamic]] = None, resolver: Optional[TypeResolver] = None, source: Optional[str] = None, deprecation_reason: Optional[str] = None, name: Optional[str] = None, description: Optional[str] = None, required: bool = False, default_value: Optional[TypeScalar] = None, **extra_args: TypeScalar):
+        """
+        Args:
+            field_type (TypeScalar): The type of the field in the GraphQL schema. This can be a scalar type, an object type, an enum, an interface, or a union.
+            args (MutableMapping[str, Any], optional): Arguments that can be input to the field. Prefer to use `**extra_args`, unless you use an argument name that clashes with one of the Field arguments presented here (see :ref:`example<ResolverParamGraphQLArguments>`).
+            resolver (Callable, optional): A function to get the value for a Field from the parent value object. If not set, the default resolver method for the schema is used.
+            source (str, optional): Attribute name to resolve for this field from the parent value object. Alternative to resolver (cannot set both source and resolver).
+            deprecation_reason (str, optional): Setting this value indicates that the field is depreciated and may provide instruction or reason on how for clients to proceed.
+            required (bool, optional): Indicates this field as not null in the graphql schema. Same behavior as graphene.NonNull. Default False.
+            name (str, optional): The name of the GraphQL field (must be unique in a type). Defaults to attribute name.
+            description (str, optional): The description of the GraphQL field in the schema.
+            default_value (TypeScalar, optional): Default value to resolve if none set from schema. Cannot be a callable, use a lambda or partial if you need lazy evaluation.
+            **extra_args (TypeScalar, optional): Any additional arguments to mount on the field. This can be used to specify additional configuration options for the field, such as custom directives or extensions. These extra arguments will be passed through to the underlying GraphQL library when the schema is generated, allowing for advanced users to take advantage of features that may not be directly supported by the Field class itself.
+        """
         super().__init__(field_type)
 
         if not isinstance(field_type, type):

@@ -1,6 +1,6 @@
 import unittest
 
-from graphql import GraphQLInt, GraphQLObjectType
+from graphql import GraphQLInt, GraphQLObjectType, GraphQLField
 
 from lorelieql.fields.arguments import Argument
 from lorelieql.fields.base import Field
@@ -10,6 +10,7 @@ from lorelieql.fields.scalars import Integer, String
 from lorelieql.schema import TypesContainer
 from lorelieql.grapqltypes import LorelieGraphqlObjectType, LorelieInterfaceType
 from lorelieql.exceptions import GrapheneObjectTypeError
+
 
 
 class TestTypesContainer(unittest.TestCase):
@@ -151,39 +152,6 @@ class TestTypesContainer(unittest.TestCase):
         self.assertIsNotNone(result)
         self.assertIsInstance(result, GraphQLObjectType)
 
-        print(result)
-        print(type(result))
-
-    def test_create_fields(self):
-        instance = TypesContainer()
-
-        class SimpleType(ObjectType):
-            name = String()
-            age = Integer()
-
-        result = instance._create_fields(SimpleType)
-        self.assertIsNotNone(result)
-        self.assertIn('name', result)
-        self.assertIn('age', result)
-
-        print(result)
-
-    def test_create_fields_with_nested_types(self):
-        instance = TypesContainer()
-
-        class User(ObjectType):
-            name = String()
-            age = Integer()
-
-        class Query(ObjectType):
-            users = Field(User, search=String())
-
-        result = instance._create_fields(Query)
-        self.assertIsNotNone(result)
-        self.assertIn('name', User._meta.fields)
-        self.assertIn('users', Query._meta.fields)
-        self.assertIn('users', result)
-
     def test_translate_fields_with_args(self):
         instance = TypesContainer()
 
@@ -250,3 +218,37 @@ class TestTypesContainer(unittest.TestCase):
         instance = TypesContainer()
         value = instance._get_name('test_name')
         self.assertEqual(value, 'testName')
+
+
+class TestCreateFields(unittest.TestCase):
+    def test_create_fields(self):
+        instance = TypesContainer()
+
+        class SimpleType(ObjectType):
+            name = String()
+            age = Integer()
+
+        result = instance._create_fields(SimpleType)
+        self.assertIsInstance(result, dict)
+        self.assertIsNotNone(result)
+        self.assertIn('name', result)
+        self.assertIn('age', result)
+
+        for key, value in result.items():
+            self.assertIsInstance(value, GraphQLField)
+
+    def test_create_fields_with_nested_types(self):
+        instance = TypesContainer()
+
+        class User(ObjectType):
+            name = String()
+            age = Integer()
+
+        class Query(ObjectType):
+            users = Field(User, search=String())
+
+        result = instance._create_fields(Query)
+        self.assertIsNotNone(result)
+        self.assertIn('name', User._meta.fields)
+        self.assertIn('users', Query._meta.fields)
+        self.assertIn('users', result)

@@ -1,4 +1,4 @@
-from lorelieql.base import BaseOptions, BaseType
+from lorelieql.base import BaseOptions
 from lorelieql.fields.base import Field
 from lorelieql.fields.helpers import (BaseField, BaseFieldOptions,
                                       ExplicitField, ImplicitField)
@@ -10,7 +10,6 @@ from lorelieql.schema import Schema, TypesContainer
 __all__ = [
     'BaseField',
     'BaseFieldOptions',
-    'BaseType',
     'BaseOptions',
     'BigInteger',
     'Boolean',

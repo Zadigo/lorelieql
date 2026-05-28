@@ -65,10 +65,15 @@ class BaseField(PrintingMixin):
     This class is not intended to be used directly, but is inherited by other types and streamlines
     their use in different contexts.
 
+    Attributes:
+        creation_counter (int): A counter that is used to maintain the order of field definitions. This ensures that fields are processed in the order they were defined in the class.
+        is_mounted (bool): A flag that indicates whether the field is mounted on an object type. This is used to determine how the field should be processed and resolved.
+        internal_type (Optional[ObjectTypesEnum]): The internal type of the field, which can be used to determine how the field should be processed and resolved.
+        _meta (Optional[BaseFieldOptions]): An instance of `BaseFieldOptions` that contains metadata about the field, such as its name, description, and other configuration options.
+
     Args:
         *args: Positional arguments that can be passed to the field. These are typically used to define the type of the field and any additional configuration options.
         **kwargs: Keyword arguments that can be passed to the field. These are typically used to define additional configuration options for the field, such as a resolver function, description, deprecation reason, etc.
-        counter (int, optional): The creation counter for the field. If not provided, it will be automatically assigned. This counter is used to maintain the order of field definitions, ensuring that fields are processed in the order they were defined in the class.
     """
 
     creation_counter: int = 1
@@ -185,14 +190,14 @@ class ExplicitField(BaseField, metaclass=BaseFieldType):  # MountedType
 
 
 class ImplicitField(BaseField, metaclass=BaseFieldType):  # UnmountedType
-    """An implicit field is a field that inherits from Graphene Type and
+    """An implicit field is a field that inherits from a Lorelie Type and
     allows the class to be dynamically instanciated/mounted on an object type.
 
     An example of this behaviour would be:
 
     .. code-block:: python
 
-        from new_graphene import ObjectType, String
+        from lorelieql import ObjectType, String
 
         class Cars(ObjectType):
             name = String(description='The name of the car')
@@ -202,7 +207,7 @@ class ImplicitField(BaseField, metaclass=BaseFieldType):  # UnmountedType
 
     .. code-block:: python
 
-        from new_graphene import ObjectType, Field, String
+        from lorelieql import ObjectType, Field, String
 
         class Cars(ObjectType):
             name = Field(String, description='The name of the car')

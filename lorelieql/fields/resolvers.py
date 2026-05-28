@@ -17,7 +17,7 @@ def dict_resolver(name: str, default_value: TypeAllTypes, root: MutableMapping[s
 
 
 def default_resolver() -> Callable[..., TypeResolver]:
-    """The default resolver function used by Graphene to resolve field values. 
+    """The default resolver function used by Lorelie to resolve field values. 
     It first checks if the root object is a dictionary and attempts to retrieve the 
     value using the dict_resolver. If the root object is not a dictionary, 
     it falls back to using the attribute_resolver to retrieve the value as 

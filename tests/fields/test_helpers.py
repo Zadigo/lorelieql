@@ -51,15 +51,15 @@ class TestBaseField(unittest.TestCase):
 class TestExplicitField(unittest.TestCase):
     def test_instance(self):
         instance = ExplicitField(String)
-        print(instance)
+        self.assertIsNotNone(instance.field_type)
 
     def test_mount(self):
         field = ExplicitField.create_new_field(String())
         self.assertIsInstance(field, ExplicitField)
 
+        # With a subtype
         field = ExplicitField.create_new_field(List(String))
         self.assertIsInstance(field, ExplicitField)
-        print(field)
 
     def test_mount_wrong_value(self):
         with self.assertRaises(TypeError):
@@ -69,7 +69,7 @@ class TestExplicitField(unittest.TestCase):
 class TestImplicitField(unittest.TestCase):
     def test_implementation_without_resolver(self):
         instance = ImplicitField()
-        print(instance)
+        self.assertIsNotNone(instance.field_type)
 
     def test_implementation_with_resolver(self):
         instance = ImplicitField(resolver=return_resolver_input)

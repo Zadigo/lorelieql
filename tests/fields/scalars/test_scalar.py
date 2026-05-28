@@ -19,15 +19,14 @@ class TestScalar(unittest.TestCase):
         instance = Scalar()
         self.assertIsInstance(instance, Scalar)
 
-        print(instance)
-
     def test_args_and_kwargs(self):
         instance = Scalar(
             Argument(String),
             name=Argument(String)
         )
 
-        print(instance.args, instance.kwargs)
+        self.assertEqual(len(instance.args), 1)
+        self.assertIn("name", instance.kwargs)
 
     def test_parse_literal(self):
         with self.assertRaises(NotImplementedError):

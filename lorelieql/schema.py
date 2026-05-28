@@ -94,8 +94,8 @@ class TypesContainer(dict[str, TypeLorelieTypes]):
         return value
 
     def _get_field_resolver(self, graphene_type: Type[TypeObjectType], func_name: str, field_name: str, default_value: TypeAllTypes):
-        """Searches the resolve for the field on the ObjectTypes and interfaces implemented 
-        by the ObjectType. The search is done in the following order:
+        """Searches a resolve function for the given field on the ObjectType and interfaces 
+        implemented by the ObjectType. The search is done in the following order:
 
         1. The ObjectType itself
         2. The interfaces implemented by the ObjectType
@@ -117,7 +117,7 @@ class TypesContainer(dict[str, TypeLorelieTypes]):
             class MyInterface(Interface):
                 name = String()
 
-                def resolve_name(self, info): # This is the resolver for 'name'
+                def resolve_name(self, info):
                     return "John Doe"
 
             class User(ObjectType):
@@ -145,7 +145,7 @@ class TypesContainer(dict[str, TypeLorelieTypes]):
 
     # create_fields_for_type
     def _create_fields(self, graphene_type: Type[TypeObjectType], is_input_field: bool = False):
-        """Translates the fields of a Graphene ObjectType to GraphQL fields. 
+        """Translates the fields of a Lorelie ObjectType to a GraphQL field. 
         This involves iterating over the fields defined in the Graphene ObjectType, 
         building the corresponding GraphQL field definitions, and handling any 
         necessary conversions or mappings between the two representations. 
@@ -176,7 +176,7 @@ class TypesContainer(dict[str, TypeLorelieTypes]):
                     deprecation_reason=field_obj.deprecation_reason
                 )
             else:
-                # Build the field arguments
+                # 1. Build the field arguments
                 # e.g. name(search: String)
                 built_args = {}
                 for arg_name, arg_obj in field_obj._arguments.items():
@@ -191,7 +191,7 @@ class TypesContainer(dict[str, TypeLorelieTypes]):
                         deprecation_reason=arg_obj.deprecation_reason,
                     )
 
-                # 1. Obtain the resolver for subscription
+                # 2. Obtain the resolver for subscription
                 func_resolver = self._get_field_resolver(
                     graphene_type,
                     f"subscribe_{name}",
@@ -201,13 +201,16 @@ class TypesContainer(dict[str, TypeLorelieTypes]):
 
                 subscribe = field_obj.wrap_subscribe(func_resolver)
 
-                # 2. Obtain the resolver for the field
+                # 3. Obtain the resolver for the field
                 field_default_resolver: TypeResolver = None
-                # In suscription, use the identity resolver by default
+                
+                # If subscription, use the identity resolver by default
                 if subscribe is not None:
                     field_default_resolver = resolve_for_subscription
 
                 if issubclass(graphene_type, ObjectType):
+                    # If there's no resolver defined on the field or the interfaces, u
+                    # se the default built-in resolver
                     _resolver = graphene_type._meta.default_resolver or default_resolver()
                     field_default_resolver = functools.partial(
                         _resolver, name, field_obj.default_value
